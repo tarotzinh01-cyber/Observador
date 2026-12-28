@@ -4,7 +4,7 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="observador"
-version="1.1.0"
+version="2.0.0"
 displayName="O Observador"
 description="Ele só se move quando você não está olhando."
 

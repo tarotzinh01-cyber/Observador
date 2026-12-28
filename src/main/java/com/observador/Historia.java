@@ -14,6 +14,12 @@ public final class Historia {
                 "Não fique muito tempo nas cavernas. Foi lá que tudo começou.");
     }
 
+    public static Component nome(int pagina) {
+        String[] textos = {"o nome dele era Elias", "o desabamento foi abandonado",
+                "ninguém voltou para olhar", "leve tudo ao altar da capela"};
+        return Component.literal("Página " + pagina + ": " + textos[pagina - 1]);
+    }
+
     public static ItemStack diario() {
         return livro("Diário de Elias", "Elias, minerador",
                 "Dia 3. Cavamos fundo demais. Ouvimos passos num túnel sem saída.",

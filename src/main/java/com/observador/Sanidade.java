@@ -1,5 +1,7 @@
 package com.observador;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -40,6 +42,16 @@ public class Sanidade {
                 && player.getY() < player.serverLevel().getSeaLevel();
     }
 
+    private static boolean pertoDeTocha(ServerPlayer player) {
+        BlockPos centro = player.blockPosition();
+        for (BlockPos p : BlockPos.betweenClosed(centro.offset(-6, -3, -6), centro.offset(6, 3, 6))) {
+            var estado = player.serverLevel().getBlockState(p);
+            if (estado.is(Blocks.TORCH) || estado.is(Blocks.WALL_TORCH)
+                    || estado.is(Blocks.SOUL_TORCH) || estado.is(Blocks.SOUL_WALL_TORCH)) return true;
+        }
+        return false;
+    }
+
     @SubscribeEvent
     public void entrar(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
@@ -72,7 +84,9 @@ public class Sanidade {
                 || player.isCreative() || player.isSpectator()
                 || player.tickCount % 20 != 0) return; // a cada 1 s
 
-        somar(player, emCaverna(player) ? 1 : -1);
+        if (!emCaverna(player)) somar(player, -1);
+        // perto de tocha sobe 1 a cada 8 s; no escuro, 1 por segundo
+        else if (!pertoDeTocha(player) || player.tickCount % 160 == 0) somar(player, 1);
 
         if (get(player) >= ALTA && player.getRandom().nextFloat() < 0.15F) {
             // som vindo de trás, só para este jogador

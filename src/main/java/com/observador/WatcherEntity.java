@@ -14,7 +14,9 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-public class WatcherEntity extends Monster {
+public class WatcherEntity extends Assombro {
+    private boolean chefe;
+    private int espera;
     private int stareTicks;
     private boolean natural; // criado pela assombração, some ao amanhecer
 
@@ -30,6 +32,19 @@ public class WatcherEntity extends Monster {
                 .add(Attributes.FOLLOW_RANGE, 64);
     }
 
+    public void tornarChefe() {
+        chefe = true;
+        setPersistenceRequired();
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(200);
+        setHealth(200);
+        setCustomName(net.minecraft.network.chat.Component.literal("Elias, o Observador"));
+        setCustomNameVisible(true);
+    }
+
+    public boolean isChefe() {
+        return chefe;
+    }
+
     public void markNatural() {
         natural = true;
     }
@@ -40,8 +55,9 @@ public class WatcherEntity extends Monster {
             discard();
             return;
         }
-        if (!(level().getNearestPlayer(this, 64) instanceof ServerPlayer player)
-                || player.isCreative() || player.isSpectator()) {
+        if (espera > 0) espera--;
+        ServerPlayer player = alvo(64);
+        if (player == null) {
             freeze();
             return;
         }
@@ -55,7 +71,7 @@ public class WatcherEntity extends Monster {
         if (isSeenByAnyone()) {
             freeze();
             // encarar por 5 segundos faz ele desaparecer
-            if (++stareTicks > 100) {
+            if (++stareTicks > 100 && !chefe) {
                 play(player, SoundEvents.ENDERMAN_TELEPORT, 0.5F);
                 discard();
             }
@@ -65,12 +81,13 @@ public class WatcherEntity extends Monster {
         stareTicks = 0;
         getNavigation().moveTo(player, 1.0);
 
-        if (distanceTo(player) < 1.8F) {
+        if (distanceTo(player) < 1.8F && espera == 0) {
+            espera = 60;
             doHurtTarget(player);
             player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 160));
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
             play(player, SoundEvents.WARDEN_ROAR, 1.4F);
-            discard();
+            if (!chefe) discard();
         }
     }
 
@@ -83,7 +100,8 @@ public class WatcherEntity extends Monster {
 
     private boolean isSeenByAnyone() {
         for (var player : level().players()) {
-            if (player.isSpectator() || distanceTo(player) > 64) continue;
+            if (player.isSpectator() || distanceTo(player) > 64
+                    || (so != null && !so.equals(player.getUUID()))) continue;
             Vec3 toMe = getEyePosition().subtract(player.getEyePosition()).normalize();
             if (player.getViewVector(1.0F).dot(toMe) > 0.5 && player.hasLineOfSight(this)) {
                 return true;
@@ -100,11 +118,13 @@ public class WatcherEntity extends Monster {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Natural", natural);
+        tag.putBoolean("Chefe", chefe);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         natural = tag.getBoolean("Natural");
+        chefe = tag.getBoolean("Chefe");
     }
 }

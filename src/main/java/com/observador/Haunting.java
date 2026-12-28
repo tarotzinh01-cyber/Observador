@@ -22,7 +22,8 @@ public class Haunting {
         if ((!(level.isNight() && level.canSeeSky(player.blockPosition().above()))
                 && !(Sanidade.emCaverna(player) && Sanidade.get(player) >= Sanidade.ALTA)) || level.getDifficulty() == Difficulty.PEACEFUL
                 || player.isCreative() || player.isSpectator()
-                || player.getRandom().nextFloat() > 0.25F) return;
+                || player.getRandom().nextFloat() > (level.players().stream()
+                        .anyMatch(o -> o != player && o.distanceTo(player) < 48) ? 0.2F : 0.4F)) return;
 
         // só um por vez perto do jogador
         if (!level.getEntitiesOfClass(WatcherEntity.class,
