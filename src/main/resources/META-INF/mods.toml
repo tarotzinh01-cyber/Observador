@@ -3,21 +3,14 @@ loaderVersion="[47,)"
 license="All Rights Reserved"
 
 [[mods]]
-modId="observador"
-version="2.0.0"
-displayName="O Observador"
-description="Ele só se move quando você não está olhando."
+modId="reliquias"
+version="1.0.0"
+displayName="Reliquias Antigas"
+description="Chefes, runas, armas e arenas."
 
-[[dependencies.observador]]
+[[dependencies.reliquias]]
 modId="forge"
 mandatory=true
 versionRange="[47,)"
-ordering="NONE"
-side="BOTH"
-
-[[dependencies.observador]]
-modId="minecraft"
-mandatory=true
-versionRange="[1.20.1,1.21)"
 ordering="NONE"
 side="BOTH"

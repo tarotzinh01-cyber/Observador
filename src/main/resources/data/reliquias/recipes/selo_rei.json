@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["btb", "mnm", "btb"], "key": {"b": {"item": "minecraft:blaze_rod"}, "t": {"tag": "reliquias:catalisador_botania"}, "m": {"tag": "reliquias:catalisador_malum"}, "n": {"item": "reliquias:nucleo_rainha"}}, "result": {"item": "reliquias:selo_rei", "count": 1}}
